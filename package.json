@@ -1,5 +1,5 @@
 {
-  "name": "anime-pomodoro",
+  "name": "pomodoro",
   "private": true,
   "version": "1.0.0",
   "description": "Pomodoro countdown timer with an anime developer theme, built with React and Vite.",

@@ -49,7 +49,7 @@ Open the address it prints, normally http://localhost:5173.
 ## Project structure
 
 ```text
-anime-pomodoro/
+pomodoro/
 ├── .claude/              Claude Code build skill and dev server config
 ├── docs/
 │   └── SPEC.md           Product spec
