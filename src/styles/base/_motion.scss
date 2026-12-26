@@ -1,0 +1,22 @@
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes rise-in {
+  from { transform: translateY(14px); opacity: 0; }
+}
+@keyframes pop-in {
+  from { transform: scale(0.94) translateY(12px); opacity: 0; }
+}
+@keyframes pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

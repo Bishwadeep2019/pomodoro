@@ -1,0 +1,901 @@
+@use 'sass:map';
+@use '../../styles/abstracts' as *;
+
+$tap: 40px; // smallest comfortable touch target
+
+// Strong shades of the pastels, and the warm colours of flames and stars, differ per scheme.
+$by-scheme: (
+  light: (
+    hue-tone: 0.5,
+    hue-chroma: 2.6,
+    flame: var(--accent-2),
+    'gold': var(--accent-2),
+  ),
+  dark: (
+    hue-tone: 0.82,
+    hue-chroma: 0.9,
+    flame: rgb(var(--tint-peach)),
+    'gold': rgb(var(--tint-butter)),
+  ),
+);
+@each $name, $theme in $themes {
+  [data-theme='#{$name}'] {
+    @each $key, $value in map.get($by-scheme, map.get($theme, scheme)) {
+      --#{$key}: #{$value};
+    }
+  }
+}
+// A strong shade of the local tint (set by u-tint-*) for rings and fills, and the colour for what sits on it.
+@mixin hues {
+  --hue: oklch(from rgb(var(--tint)) var(--hue-tone) calc(c * var(--hue-chroma)) h);
+  --on-hue: var(--card);
+}
+@mixin round-button($size: $tap) {
+  @include button-reset;
+  @include pressable;
+  @include size($size);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+// ---- layout ------------------------------------------------------------------------
+.today {
+  &__columns {
+    @include grid(minmax(0, 1fr) 316px);
+    @include up(xl) {
+      grid-template-columns: minmax(0, 1fr) 356px;
+    }
+  }
+  &__column {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: space(4);
+    min-width: 0;
+  }
+  &__pair {
+    @include grid(repeat(2, minmax(0, 1fr)));
+    align-self: start;
+    > * {
+      display: flex;
+      flex-direction: column;
+      > ol,
+      > .mood {
+        flex: 1;
+      }
+    }
+    .mood__rest {
+      display: contents;
+    }
+    li {
+      @include grid(minmax(0, 1fr));
+      flex: 1;
+      &.slot {
+        display: flex;
+      }
+    }
+  }
+  &__schedule {
+    align-self: start;
+    &--empty {
+      align-self: stretch;
+      max-height: 420px;
+      display: flex;
+      flex-direction: column;
+      .today-empty {
+        flex: 1;
+      }
+    }
+  }
+  &__stack {
+    @include grid(minmax(0, 1fr), space(3));
+    @include up(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr;
+      gap: space(4);
+      align-items: start;
+      .today__habits,
+      .today__mood {
+        grid-column: 1 / -1;
+      }
+      .today__schedule {
+        grid-area: 2 / 2 / span 2;
+      }
+      .water {
+        align-self: stretch;
+        max-height: 330px;
+      }
+    }
+  }
+}
+
+.today-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: space(1);
+  padding: space(4) space(2) space(5);
+  text-align: center;
+  text-wrap: balance;
+  outline-offset: space(1);
+  &__art {
+    @include size(84px, 58px);
+    margin-bottom: space(1);
+  }
+  &__title {
+    @include text(lg);
+    @include text(xl);
+    font-family: font(serif);
+  }
+}
+
+// ---- hero: an illustrated scene with the greeting in its sky ------------------------------
+$pill: 64px;
+
+.hello {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 330px;
+  margin-bottom: space(4) + $pill * 0.5;
+  color: var(--hero-ink);
+  @include down(lg) {
+    // edge to edge, right up to the top of the screen
+    min-height: 420px;
+    margin: -#{space(4)} -#{space(4)} calc(#{space(4)} + #{$pill * 0.5});
+    padding-top: 76px;
+  }
+
+  &__scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: radius(xl);
+    background: var(--track);
+    @include down(lg) {
+      border-radius: 0 0 36px 36px;
+    }
+  }
+  &__words {
+    position: relative;
+    max-width: 640px;
+    padding: space(8) space(8) 0;
+    @include down(lg) {
+      padding: space(2) space(5) 0;
+    }
+  }
+  &__date {
+    @include flex(space(3));
+    @include text(md);
+    flex-wrap: wrap;
+    font-weight: weight(medium);
+  }
+  &__streak-small {
+    @include flex(space(1));
+  }
+  &__title {
+    @include text(3xl);
+    margin: space(1) 0 space(2);
+    overflow-wrap: anywhere;
+    @include down(sm) {
+      font-size: 50px;
+    }
+  }
+  &__line {
+    @include text(lg);
+    max-width: 34ch;
+    text-wrap: balance;
+    @include down(sm) {
+      @include text(md);
+    }
+  }
+
+  // ---- the floating pill, half over the edge
+  &__bar {
+    @include surface;
+    @include flex(space(4), center);
+    align-self: center;
+    height: $pill;
+    margin-bottom: $pill * -0.5;
+    padding: 0 space(5) 0 space(2);
+    border-radius: radius(pill);
+    color: var(--ink);
+    box-shadow: 0 1px 2px alpha(--shadow, 0.1), 0 16px 34px -16px alpha(--shadow, 0.6);
+    @include up(md) {
+      gap: space(5);
+    }
+    @include down(sm) {
+      gap: space(2);
+      max-width: calc(100% - #{space(6)});
+      padding: 0 space(2);
+      .#{$ui}-segmented {
+        gap: 0;
+        &__item {
+          min-width: 0;
+          width: clamp(28px, 8.6vw, 38px);
+          padding: 0;
+        }
+      }
+    }
+  }
+  &__bloom,
+  &__streak {
+    @include flex(space(3));
+    min-width: 0;
+    @include down(sm) {
+      gap: space(2);
+    }
+  }
+  &__flower {
+    @include size(30px);
+  }
+  &__streak .#{$ui}-icon {
+    @include size(24px);
+  }
+  &__flame {
+    color: var(--flame);
+  }
+  &__pairing {
+    display: grid;
+    min-width: 0;
+    max-width: 180px;
+    strong {
+      @include text(md);
+      line-height: 1.2;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    span {
+      @include text(xs);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+  }
+}
+// on phones the app bar sits inside the scene
+.app--today .topbar {
+  @include down(lg) {
+    position: absolute;
+    top: space(4);
+    left: space(4);
+    right: space(4);
+    z-index: 2;
+    color: var(--hero-ink);
+    .brand small {
+      color: inherit;
+    }
+    &__button {
+      color: var(--ink);
+    }
+  }
+}
+
+// ---- habits --------------------------------------------------------------------------------------
+.habits {
+  &__head {
+    flex-wrap: wrap;
+    gap: space(3);
+    .#{$ui}-segmented {
+      margin-left: auto;
+    }
+    @include down(sm) {
+      .#{$ui}-segmented {
+        order: 3;
+        width: 100%;
+        &__item {
+          flex: 1;
+        }
+      }
+    }
+  }
+  &__add {
+    margin-left: auto;
+    @include size($tap);
+    .#{$ui}-segmented + & {
+      @include up(sm) {
+        margin-left: 0;
+      }
+    }
+  }
+  &__count {
+    font-weight: weight(medium);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+  &__grid {
+    display: grid;
+    gap: space(2);
+    @include up(sm) {
+      gap: space(3);
+    }
+    outline-offset: space(1);
+    border-radius: radius(lg);
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+  // closes the hole in the last row
+  &__new button {
+    @include button-reset;
+    @include pressable;
+    @include text(sm);
+    @include flex(space(2), center, center);
+    @include size(100%);
+    min-height: 72px;
+    border-radius: radius(lg);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink-soft);
+    font-weight: weight(semibold);
+    @include hover {
+      background: var(--soft);
+      color: var(--ink);
+    }
+  }
+  &__foot {
+    @include flex(space(3), center, space-between);
+    flex-wrap: wrap;
+    margin-top: space(4);
+    // the words, not the invisible edge of the button, line up with the card
+    > .#{$ui}-btn {
+      margin: 0 -#{space(4)};
+    }
+  }
+  &__resting {
+    max-width: 100%;
+  }
+}
+
+.habit {
+  @include hues;
+  display: flex;
+  flex-direction: column;
+  padding: space(3);
+  background: linear-gradient(
+    168deg,
+    rgb(var(--tint) / var(--tint-alpha)),
+    rgb(var(--tint) / calc(var(--tint-alpha) * 0.55))
+  );
+  transition: box-shadow 0.4s;
+
+  &__top {
+    @include flex(space(1));
+  }
+  &__icon,
+  .#{$ui}-ring {
+    @include size(46px);
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    font-size: 18px;
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+  }
+  &__flower {
+    @include size(44px);
+    margin-left: auto;
+  }
+  &__more {
+    @include round-button(32px);
+    position: relative;
+    margin-right: -#{space(1)};
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+    .#{$ui}-icon {
+      stroke-width: 2.4;
+    }
+    @include hover {
+      background: var(--soft);
+      color: var(--ink);
+    }
+  }
+  &__name {
+    @include text(md);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: space(3);
+    font-family: font(sans);
+    font-weight: weight(semibold);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  &__state {
+    @include text(sm);
+    color: var(--ink-soft);
+    font-weight: weight(medium);
+    font-variant-numeric: tabular-nums;
+  }
+  &__foot {
+    @include flex(space(1));
+    min-height: $tap;
+    margin-top: auto;
+    padding-top: space(2);
+  }
+  &__streak {
+    @include flex(2px);
+    @include text(sm);
+    font-weight: weight(semibold);
+    font-variant-numeric: tabular-nums;
+    .#{$ui}-icon {
+      @include size(18px);
+      color: var(--flame);
+    }
+  }
+  &__actions {
+    @include flex(space(2));
+    margin-left: auto;
+    @include down(sm) {
+      gap: space(1);
+    }
+  }
+  &__btn {
+    @include round-button(clamp(36px, 10.2vw, #{$tap}));
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    color: var(--ink);
+    @include hover {
+      background: var(--card);
+    }
+    &--main {
+      background: var(--accent);
+      color: var(--on-accent);
+      @include hover {
+        background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+      }
+    }
+  }
+  .#{$ui}-check {
+    @include size($tap);
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--ink-faint);
+    &::after {
+      inset: 0;
+    }
+    .#{$ui}-icon {
+      @include size(20px);
+    }
+    &[aria-checked='true'] {
+      background: var(--accent);
+      box-shadow: none;
+    }
+  }
+  // done: the flower does the talking and the buttons step back
+  &--done .habit__btn--main {
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    color: var(--ink);
+  }
+}
+
+.habit-week {
+  display: flex;
+  gap: space(2);
+  @include down(sm) {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  &__day {
+    position: relative;
+    @include text(xs);
+    color: var(--ink-soft);
+    font-weight: weight(semibold);
+    .#{$ui}-ring {
+      border-radius: 50%;
+      vertical-align: top;
+    }
+    &--today .#{$ui}-ring {
+      background: var(--soft);
+      color: var(--ink);
+      font-weight: weight(bold);
+      box-shadow: 0 0 0 2px var(--line);
+    }
+    &--full .#{$ui}-ring {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+}
+
+// ---- add or edit a habit --------------------------------------------------------------------------------
+.pick {
+  @include round-button;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line);
+  @include hover {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink-faint);
+  }
+  &[aria-pressed='true'] {
+    background: var(--accent);
+    box-shadow: none;
+    color: var(--on-accent);
+  }
+  &--tint,
+  &--tint[aria-pressed='true'] {
+    @include hues;
+    background: rgb(var(--tint));
+    color: color-mix(in srgb, rgb(var(--tint)) 22%, black);
+  }
+  &--tint[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--hue);
+  }
+  &--day {
+    @include text(sm);
+    font-weight: weight(semibold);
+  }
+}
+
+.habit-form {
+  display: grid;
+  gap: space(5);
+  margin-top: space(5);
+  @include down(sm) {
+    gap: space(4);
+  }
+  &__preview {
+    @include size(44px);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: radius(md);
+    background: rgb(var(--tint) / 0.7);
+    color: var(--ink);
+    transition: background-color 0.25s;
+  }
+  &__look {
+    @include flex(space(4), flex-start, space-between);
+    flex-wrap: wrap;
+    @include down(sm) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  &__icons,
+  &__tints {
+    @include grid(repeat(6, $tap), space(2));
+    @include down(sm) {
+      justify-content: space-between;
+    }
+  }
+  &__tints {
+    @include up(sm) {
+      grid-template-columns: repeat(3, $tap);
+    }
+  }
+  &__today {
+    @include flex(space(3), center, space-between);
+  }
+  &__kinds .#{$ui}-segmented {
+    width: 100%;
+    .#{$ui}-segmented__item {
+      flex: 1;
+      height: 38px;
+    }
+  }
+  &__when {
+    @include flex(space(4), flex-end, space-between);
+    flex-wrap: wrap;
+    > label {
+      flex: 1 1 120px;
+    }
+  }
+  &__days {
+    @include flex(space(1));
+  }
+  &__delete {
+    margin-right: auto;
+    padding: 0 space(2);
+  }
+}
+
+// ---- mood -----------------------------------------------------------------------------------------------------
+.mood {
+  display: grid;
+  align-content: space-between;
+  gap: space(4);
+  // side by side while the card spans the page
+  @media (min-width: bp(md)) and (max-width: (bp(lg) - 0.02px)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: space(8);
+    align-items: center;
+    align-content: center;
+  }
+  &__faces {
+    @include grid(repeat(5, minmax(0, 1fr)), space(1));
+  }
+  &__pick {
+    @include button-reset;
+    @include pressable;
+    @include text(xs);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: space(1);
+    padding: space(1) 0;
+    border-radius: radius(md);
+    color: var(--ink-soft);
+    font-weight: weight(medium);
+    &[aria-pressed='true'] {
+      color: var(--ink);
+      font-weight: weight(bold);
+    }
+  }
+  &__rest {
+    display: grid;
+    gap: space(4);
+  }
+  &__energy {
+    display: grid;
+    gap: space(1);
+  }
+}
+
+.face {
+  width: min(100%, 52px);
+  @include down(xl) {
+    width: min(100%, 44px);
+  }
+  transition: transform 0.3s $ease-spring;
+  &__skin {
+    fill: rgb(var(--tint) / 0.4);
+    stroke: rgb(var(--tint));
+    stroke-width: 1.5;
+    transition: fill 0.25s;
+  }
+  &__line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    &--open {
+      fill: var(--ink);
+    }
+  }
+  [aria-pressed='true'] > & {
+    transform: scale(1.14);
+    .face__skin {
+      fill: rgb(var(--tint));
+    }
+    .face__line {
+      stroke: color-mix(in srgb, rgb(var(--tint)) 22%, black);
+      &--open {
+        fill: color-mix(in srgb, rgb(var(--tint)) 22%, black);
+      }
+    }
+  }
+}
+
+// ---- top 3 ------------------------------------------------------------------------------------------------------
+.slot {
+  @include flex(space(2));
+  min-height: 60px;
+  padding: space(2) space(2) space(2) space(4);
+  border-radius: radius(lg);
+  > .#{$ui}-check {
+    margin-right: space(1);
+  }
+  &__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-weight: weight(semibold);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  &__meta {
+    @include flex(space(2));
+    @include text(sm);
+    flex-wrap: wrap;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    &:empty {
+      display: none;
+    }
+  }
+  &__btn {
+    @include round-button;
+    @include hover {
+      background: var(--soft);
+      color: var(--ink);
+    }
+    & + & {
+      margin-left: -#{space(2)};
+    }
+  }
+  &__star {
+    color: var(--gold);
+    @include hover {
+      color: var(--gold);
+    }
+  }
+  &--done .slot__title {
+    color: var(--ink-soft);
+    font-weight: weight(medium);
+    text-decoration: line-through;
+    text-decoration-color: var(--ink-faint);
+  }
+  &--empty {
+    padding-left: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    &:focus-within {
+      box-shadow: inset 0 0 0 2px var(--accent-text);
+    }
+  }
+  &__input {
+    @include text(md);
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    padding: 0 0 0 space(4);
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    outline: none;
+    &::placeholder {
+      color: var(--ink-faint);
+      opacity: 1;
+    }
+    @media (pointer: coarse) {
+      font-size: 16px;
+    }
+  }
+  &--option {
+    @include button-reset;
+    @include flex(space(3));
+    width: 100%;
+    padding: space(2) space(4);
+    background: var(--soft);
+    text-align: left;
+  }
+}
+
+// ---- schedule ---------------------------------------------------------------------------------------------------------
+$time-column: 46px;
+$node: 11px;
+$axis: $time-column + 16px; // centre of the line, from the left
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  // the line itself
+  &::before {
+    content: '';
+    position: absolute;
+    top: space(3);
+    bottom: space(3);
+    left: $axis;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: radius(pill);
+    background: var(--track);
+  }
+}
+
+.any-time {
+  margin-top: space(4);
+  padding-top: space(4);
+  border-top: 1px solid var(--line);
+  h3 {
+    font-family: font(sans);
+  }
+  &__row {
+    @include flex(space(2));
+    min-height: 52px;
+  }
+}
+
+.line {
+  position: relative;
+  @include flex(space(2));
+  padding-left: $axis + 14px;
+  // the dot on the line
+  &::before {
+    content: '';
+    position: absolute;
+    left: $axis - $node * 0.5;
+    @include size($node);
+    border-radius: 50%;
+    background: var(--ink-soft);
+    box-shadow: 0 0 0 3px var(--soft);
+  }
+  &__time {
+    @include text(sm);
+    position: absolute;
+    left: 0;
+    width: $time-column;
+    color: var(--ink-soft);
+    font-weight: weight(semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  &__body {
+    @include button-reset;
+    @include pressable;
+    @include flex(space(2));
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    padding: space(1) space(2);
+    border-radius: radius(md);
+    text-align: left;
+    @include hover {
+      background: var(--soft);
+    }
+  }
+  &__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-weight: weight(semibold);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  &__detail {
+    @include text(xs);
+    display: block;
+    color: var(--ink-soft);
+  }
+  &__play {
+    color: var(--ink-faint);
+  }
+  &__free {
+    @include text(sm);
+    padding: 0 space(2);
+    color: var(--ink-soft);
+  }
+
+  &--habit::before {
+    background: color-mix(in srgb, rgb(var(--tint)) 62%, var(--ink));
+  }
+  &--gap {
+    min-height: 34px;
+    &::before {
+      display: none;
+    }
+  }
+  &--done {
+    &::before {
+      background: var(--ink-faint);
+      opacity: 0.7;
+    }
+    .line__title {
+      color: var(--ink-soft);
+      font-weight: weight(medium);
+    }
+    .#{$ui}-check {
+      background: var(--track);
+      color: var(--ink-soft);
+      box-shadow: none;
+    }
+  }
+  &--now {
+    min-height: 40px;
+    &::before {
+      @include size($node + 4px);
+      left: $axis - ($node + 4px) * 0.5;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+    .line__time {
+      color: var(--accent-text);
+      font-weight: weight(bold);
+    }
+    .line__free {
+      color: var(--ink);
+      font-weight: weight(semibold);
+    }
+  }
+}

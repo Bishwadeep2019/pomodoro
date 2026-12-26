@@ -1,0 +1,101 @@
+@use '../../styles/abstracts' as *;
+
+// The canvas reaches past the glass, for its shadow and for water poured from above.
+// These match VIEW in WaterGlass.jsx, as shares of the height of the glass.
+$above: calc(0.46 / 3.06);
+$below: calc(0.5 / 3.06);
+$beside: calc(0.62 / 3.06);
+$shape: calc(2 / 3.06); // width of the glass
+
+.water {
+  @include flex(space(6));
+  --glass: 158px;
+  @include up(md) {
+    --glass: 164px;
+  }
+  // a taller card on tablets
+  @media (min-width: bp(md)) and (max-width: (bp(lg) - 0.02px)) {
+    --glass: 200px;
+  }
+  // the narrow column on small laptops
+  @media (min-width: bp(lg)) and (max-width: (bp(xl) - 0.02px)) {
+    @include flex(space(5));
+  }
+  &__side {
+    flex: 1;
+    min-width: 0;
+  }
+  &__count {
+    @include text(lg);
+    margin: space(1) 0;
+    color: var(--ink-soft);
+    strong {
+      @include text(3xl);
+      margin-right: 2px;
+      color: var(--ink);
+      font-family: font(serif);
+      font-weight: weight(regular);
+      font-variant-numeric: lining-nums;
+    }
+  }
+  &__actions {
+    @include flex(space(2));
+    margin-top: space(4);
+  }
+  &__add {
+    flex: 1;
+    min-width: 0;
+    max-width: 150px;
+    padding: 0 space(3);
+    background: var(--accent);
+    color: var(--on-accent);
+    @include hover {
+      background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+    }
+  }
+}
+
+.glass {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--glass) * #{$shape});
+  height: var(--glass);
+  pointer-events: none;
+  &__canvas {
+    position: absolute;
+    top: calc(var(--glass) * -1 * #{$above});
+    left: calc(var(--glass) * -1 * #{$beside});
+    width: calc(var(--glass) * (#{$shape} + 2 * #{$beside}));
+    height: calc(var(--glass) * (1 + #{$above} + #{$below}));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  &--ready .glass__canvas {
+    opacity: 1;
+  }
+  &__plain {
+    @include size(100%);
+  }
+  &__plain-wall {
+    fill: none;
+    stroke: var(--ink-faint);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  &__plain-body {
+    fill: var(--track);
+    opacity: 0.5;
+  }
+  &__plain-water {
+    fill: rgb(var(--tint-sky) / 0.75);
+  }
+  &__plain-surface {
+    fill: color-mix(in srgb, rgb(var(--tint-sky)) 80%, white);
+  }
+  &__plain-light {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.55);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+}

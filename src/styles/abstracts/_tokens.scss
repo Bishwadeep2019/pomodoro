@@ -1,0 +1,65 @@
+// Every size in the app comes from one of these maps. The utilities loop over them.
+
+$spaces: (
+  0: 0,
+  1: 4px,
+  2: 8px,
+  3: 12px,
+  4: 16px,
+  5: 20px,
+  6: 24px,
+  8: 32px,
+  10: 40px,
+  12: 48px,
+  16: 64px,
+);
+
+$radii: (
+  sm: 10px,
+  md: 16px,
+  lg: 22px,
+  xl: 30px,
+  pill: 999px,
+);
+
+// name: (size, line height)
+$texts: (
+  xs: (12px, 1.4),
+  sm: (13px, 1.45),
+  md: (15px, 1.5),
+  lg: (18px, 1.35),
+  xl: (28px, 1.12),
+  2xl: (42px, 1.05),
+  3xl: (64px, 0.98),
+);
+
+$weights: (
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+  bold: 700,
+);
+
+$breakpoints: (
+  sm: 480px,
+  md: 760px,
+  lg: 980px,
+  xl: 1240px,
+);
+
+$layers: (
+  scene: 0,
+  page: 1,
+  nav: 20,
+  notice: 35,
+  sparks: 40,
+  dialog: 50,
+);
+
+$fonts: (
+  sans: ('Figtree', 'Segoe UI', system-ui, -apple-system, sans-serif),
+  serif: ('Instrument Serif', 'Iowan Old Style', Georgia, serif),
+);
+
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+$ease-spring: cubic-bezier(0.2, 1.3, 0.4, 1);

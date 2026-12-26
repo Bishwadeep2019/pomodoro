@@ -1,0 +1,142 @@
+@use '../abstracts' as *;
+
+.#{$ui}-btn {
+  @include button-reset;
+  @include pressable;
+  @include text(md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  height: 44px;
+  padding: 0 space(5);
+  border-radius: radius(pill);
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: weight(semibold);
+  white-space: nowrap;
+  @include hover {
+    background: var(--track);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    @include hover {
+      background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+    }
+  }
+  &--quiet {
+    background: none;
+    @include hover {
+      background: var(--soft);
+    }
+  }
+  &--danger {
+    background: #b3312f;
+    color: #fff;
+    @include hover {
+      background: #9c2826;
+    }
+  }
+  &--sm {
+    @include text(sm);
+    height: 34px;
+    padding: 0 space(4);
+  }
+  // Square, for a single icon. Always add an aria-label.
+  &--icon {
+    width: 44px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  &--icon.#{$ui}-btn--sm {
+    width: 34px;
+  }
+
+  kbd {
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-family: font(sans);
+    font-size: 10.5px;
+    font-weight: weight(medium);
+    opacity: 0.65;
+  }
+  @media (pointer: coarse) {
+    kbd {
+      display: none;
+    }
+  }
+}
+
+.#{$ui}-chip {
+  @include button-reset;
+  @include pressable;
+  @include text(sm);
+  display: inline-flex;
+  align-items: center;
+  gap: space(2);
+  height: 34px;
+  padding: 0 space(3);
+  border-radius: radius(pill);
+  background: var(--soft);
+  color: var(--ink-soft);
+  font-weight: weight(medium);
+  white-space: nowrap;
+  @include hover {
+    background: var(--track);
+    color: var(--ink);
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  &--active,
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: weight(semibold);
+    @include hover {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+}
+
+.#{$ui}-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: radius(pill);
+  background: var(--soft);
+
+  &__item {
+    @include button-reset;
+    @include flex(space(2), center, center);
+    @include text(sm);
+    min-width: 38px;
+    height: 34px;
+    padding: 0 space(3);
+    border-radius: radius(pill);
+    color: var(--ink-soft);
+    font-weight: weight(semibold);
+    transition: background-color 0.25s, color 0.25s;
+    @include hover {
+      color: var(--ink);
+    }
+    &[aria-pressed='true'],
+    &--active {
+      background: var(--accent);
+      color: var(--on-accent);
+      @include hover {
+        color: var(--on-accent);
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+@use '../abstracts' as *;
+
+.#{$ui}-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: layer(dialog);
+  display: grid;
+  place-items: center;
+  padding: space(4);
+  overflow-y: auto;
+  background: rgb(4 12 18 / 0.42);
+  animation: fade-in 0.2s ease-out;
+
+  &__panel {
+    @include surface;
+    width: min(var(--dialog-width, 480px), 100%);
+    padding: space(6);
+    background: var(--card);
+    animation: pop-in 0.32s $ease-spring;
+  }
+  &__title {
+    @include text(xl);
+    overflow-wrap: anywhere;
+  }
+  &__text {
+    @include text(md);
+    margin-top: space(2);
+    color: var(--ink-soft);
+  }
+  &__actions {
+    @include flex(space(2), center, flex-end);
+    flex-wrap: wrap;
+    margin-top: space(6);
+  }
+  // on phones it comes up from the bottom like a sheet
+  @include down(sm) {
+    place-items: end center;
+    padding: space(2);
+    &__panel {
+      padding: space(5);
+    }
+  }
+}
+
+.#{$ui}-notice {
+  @include surface;
+  @include flex(space(3));
+  @include text(sm);
+  position: fixed;
+  left: 50%;
+  bottom: calc(#{space(6)} + var(--dock, 0px) + env(safe-area-inset-bottom));
+  z-index: layer(notice);
+  width: max-content;
+  max-width: calc(100vw - #{space(8)});
+  padding: space(2) space(2) space(2) space(4);
+  border-radius: radius(pill);
+  background: var(--card);
+  translate: -50% 0;
+  animation: rise-in 0.35s $ease-spring;
+}

@@ -1,0 +1,54 @@
+@use '../abstracts' as *;
+
+.#{$ui}-surface {
+  @include surface;
+}
+
+.#{$ui}-card {
+  @include surface;
+  min-width: 0;
+  padding: space(6);
+
+  &--flush {
+    padding: 0;
+  }
+  &__head {
+    @include flex(space(2), center);
+    margin-bottom: space(4);
+  }
+  &__title {
+    @include text(xl);
+  }
+  &__meta {
+    @include text(sm);
+    margin-left: auto;
+    color: var(--ink-soft);
+  }
+  @include down(sm) {
+    padding: space(5);
+  }
+}
+
+// A quieter piece inside a card. Give it a colour with --tinted and a u-tint-* class.
+.#{$ui}-tile {
+  @include inset-surface;
+  position: relative;
+  min-width: 0;
+  padding: space(4);
+
+  &--tinted {
+    background: rgb(var(--tint, var(--tint-sky)) / var(--tint-alpha));
+  }
+  // plain controls need the lighter colour to show up on a tile
+  .#{$ui}-btn:not(.#{$ui}-btn--primary, .#{$ui}-btn--quiet),
+  .#{$ui}-badge {
+    background: var(--card);
+  }
+  &--press {
+    @include pressable;
+    cursor: pointer;
+    @include hover {
+      filter: brightness(0.98);
+    }
+  }
+}

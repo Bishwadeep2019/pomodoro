@@ -1,0 +1,82 @@
+@use 'sass:list';
+@use 'tokens' as t;
+@use 'functions' as f;
+
+// ---- responsive -------------------------------------------------------------
+@mixin up($key) {
+  @media (min-width: f.bp($key)) {
+    @content;
+  }
+}
+@mixin down($key) {
+  @media (max-width: (f.bp($key) - 0.02px)) {
+    @content;
+  }
+}
+
+// ---- type ---------------------------------------------------------------------
+@mixin text($key) {
+  $pair: f.token(t.$texts, $key, 'text size');
+  font-size: list.nth($pair, 1);
+  line-height: list.nth($pair, 2);
+}
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ---- layout ---------------------------------------------------------------------
+@mixin flex($gap: 0, $align: center, $justify: flex-start) {
+  display: flex;
+  align-items: $align;
+  justify-content: $justify;
+  gap: $gap;
+}
+@mixin grid($columns, $gap: f.space(4)) {
+  display: grid;
+  grid-template-columns: $columns;
+  gap: $gap;
+}
+@mixin size($width, $height: $width) {
+  width: $width;
+  height: $height;
+}
+
+// ---- surfaces --------------------------------------------------------------------
+/// A solid card that sits on the page with a soft shadow.
+@mixin surface {
+  position: relative;
+  border-radius: f.radius(xl);
+  background: var(--card);
+  box-shadow: 0 1px 2px f.alpha(--shadow, 0.07), 0 18px 36px -24px f.alpha(--shadow, 0.42);
+  transition: background-color 0.6s ease;
+}
+/// A quieter piece inside a card.
+@mixin inset-surface {
+  border-radius: f.radius(lg);
+  background: var(--soft);
+}
+
+// ---- controls ------------------------------------------------------------------------
+@mixin button-reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+@mixin pressable {
+  transition: transform 0.18s t.$ease, background-color 0.2s, box-shadow 0.2s, filter 0.2s;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+@mixin hover {
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @content;
+    }
+  }
+}

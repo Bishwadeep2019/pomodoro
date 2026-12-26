@@ -1,0 +1,39 @@
+@use 'sass:map';
+@use 'sass:string';
+@use 'tokens' as t;
+
+// Reads a token and fails loudly when the name is wrong.
+@function token($map, $key, $label) {
+  @if not map.has-key($map, $key) {
+    @error 'Unknown #{$label} "#{$key}". Use one of: #{map.keys($map)}';
+  }
+  @return map.get($map, $key);
+}
+
+@function space($key) {
+  @return token(t.$spaces, $key, 'space');
+}
+@function radius($key) {
+  @return token(t.$radii, $key, 'radius');
+}
+@function layer($key) {
+  @return token(t.$layers, $key, 'layer');
+}
+@function font($key) {
+  @return token(t.$fonts, $key, 'font');
+}
+@function weight($key) {
+  @return token(t.$weights, $key, 'weight');
+}
+@function bp($key) {
+  @return token(t.$breakpoints, $key, 'breakpoint');
+}
+
+/// A tint at any strength: tint(sky, 0.4)
+@function tint($name, $alpha: var(--tint-alpha)) {
+  @return string.unquote("rgb(var(--tint-#{$name}) / #{$alpha})");
+}
+/// Any CSS variable that holds an "r g b" triplet: alpha(--shadow, 0.3)
+@function alpha($variable, $alpha) {
+  @return string.unquote("rgb(var(#{$variable}) / #{$alpha})");
+}

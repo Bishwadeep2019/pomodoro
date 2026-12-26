@@ -3,17 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Code-chan Pomodoro</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>" />
+    <title>Stillpond: Digital Planner</title>
+    <meta name="description" content="A calm digital planner with habits, tasks and a focus timer, on a living koi pond. Free, private and kept in your browser." />
+    <meta name="theme-color" content="#f4e6d4" />
+    <meta property="og:title" content="Stillpond: Digital Planner" />
+    <meta property="og:description" content="A calm digital planner with habits, tasks and a focus timer, on a living koi pond." />
+    <meta property="og:type" content="website" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Instrument+Serif&display=swap"
       rel="stylesheet"
     />
     <script>
-      // colours follow the phase; start on the Work palette before first paint
-      document.documentElement.dataset.phase = 'focus';
+      // pick the light of the day before the first paint (the app keeps it up to date from then on)
+      (function () {
+        var hour = new Date().getHours();
+        var light = hour < 5 || hour >= 20 ? 'night' : hour < 10 ? 'dawn' : hour < 17 ? 'day' : 'dusk';
+        try {
+          var time = JSON.parse(localStorage.getItem('pomodoro-prefs')).time;
+          if (time && time !== 'auto') light = time;
+        } catch (e) {}
+        document.documentElement.dataset.theme = location.hash === '#/focus' ? 'work' : light;
+      })();
     </script>
   </head>
   <body>

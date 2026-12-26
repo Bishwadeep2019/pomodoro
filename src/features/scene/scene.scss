@@ -1,0 +1,42 @@
+// The banner's pond and the small flowers. Their colours belong to the pictures, not to the theme,
+// and live with the drawings.
+$spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &__pond {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.flower {
+  display: block;
+  overflow: visible;
+
+  &__part {
+    transform: var(--shut);
+    transition: transform 0.95s $spring var(--wait), opacity 0.4s ease;
+  }
+
+  &.is-open &__part {
+    transform: var(--open);
+  }
+
+  &.is-open &__part--fade {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__part {
+      transition: none;
+    }
+  }
+}

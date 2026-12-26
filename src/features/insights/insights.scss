@@ -1,0 +1,636 @@
+@use 'sass:list';
+@use '../../styles/abstracts' as *;
+
+// The faces on Today go from lilac to peach; the same hues here, deepened so they hold on a card.
+// tint: (light cards, dark cards), each lightness and chroma
+$mood-scale: (
+  1: (lilac, 0.47 0.17, 0.62 0.18),
+  2: (sky, 0.66 0.12, 0.73 0.1),
+  3: (mint, 0.83 0.045, 0.52 0.04),
+  4: (butter, 0.78 0.15, 0.86 0.12),
+  5: (peach, 0.6 0.17, 0.68 0.18),
+);
+@function on-card($tint, $light, $dark) {
+  @return light-dark(#{oklch-from($tint, $light)}, #{oklch-from($tint, $dark)});
+}
+@function oklch-from($tint, $values) {
+  @return 'oklch(from rgb(var(--tint-#{$tint})) #{$values} h)';
+}
+
+.insights,
+.tip {
+  @each $value, $set in $mood-scale {
+    --mood-#{$value}: #{on-card(list.nth($set, 1), list.nth($set, 2), list.nth($set, 3))};
+  }
+  --water: #{on-card(sky, 0.52 0.11, 0.76 0.1)};
+  --energy: #{on-card(butter, 0.6 0.13, 0.82 0.12)};
+}
+@each $value in (1, 2, 3, 4, 5) {
+  .mood-#{$value} {
+    --mood: var(--mood-#{$value});
+  }
+}
+
+.insights {
+  &__head {
+    align-items: center;
+    // the title sits right on the pond
+    .page__title {
+      margin-right: auto;
+    }
+  }
+  &__picker {
+    @include flex(space(2));
+  }
+  &__week {
+    @include flex(space(1), center, space-between);
+    padding: space(1);
+    border-radius: radius(pill);
+    strong {
+      min-width: 190px;
+      text-align: center;
+      font-weight: weight(semibold);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  &__grid {
+    @include grid(repeat(12, minmax(0, 1fr)));
+    > * {
+      grid-column: span 6;
+      @include down(md) {
+        grid-column: 1 / -1;
+      }
+    }
+    > .insights__summary,
+    > .insights__year,
+    > .insights__numbers {
+      grid-column: 1 / -1;
+    }
+    > .insights__habits {
+      grid-column: 1 / -1;
+      @include up(xl) {
+        grid-column: span 7;
+      }
+    }
+    > .insights__mood {
+      grid-column: 1 / -1;
+      @include up(xl) {
+        grid-column: span 5;
+      }
+    }
+  }
+  &__summary {
+    @include text(xl);
+    font-family: font(serif);
+    font-weight: weight(semibold);
+    text-wrap: pretty;
+    @include down(sm) {
+      @include text(lg);
+    }
+  }
+  &__mood {
+    display: flex;
+    flex-direction: column;
+  }
+  // the drawing is lifted out, so it can follow the height of the card without pushing it
+  &__fill {
+    position: relative;
+    flex: 1;
+    > svg {
+      position: absolute;
+      inset: 0;
+    }
+    > .insights__empty {
+      height: 100%;
+    }
+  }
+  &__empty {
+    min-height: 150px;
+    align-content: center;
+    p {
+      max-width: 34ch;
+      text-wrap: balance;
+    }
+    .#{$ui}-icon {
+      @include size(26px);
+      color: var(--ink-faint);
+    }
+  }
+  @include down(sm) {
+    &__head,
+    &__picker {
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    &__week {
+      flex: 1;
+      strong {
+        min-width: 0;
+      }
+    }
+  }
+}
+
+// ---- habits by day ------------------------------------------------------------------
+.matrix {
+  display: grid;
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 330px) 56px 44px;
+    align-items: center;
+  }
+  &__name {
+    @include flex(space(3));
+    min-width: 0;
+    padding-right: space(3);
+    font-weight: weight(medium);
+  }
+  &__label {
+    overflow-wrap: anywhere;
+    @include text(md);
+    line-height: 1.25;
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    @include size(32px);
+    border-radius: radius(sm);
+    background: rgb(var(--tint) / var(--tint-alpha));
+  }
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  &__day {
+    @include text(xs);
+    display: grid;
+    justify-items: center;
+    padding: space(1) 0;
+    border-radius: radius(sm) radius(sm) 0 0;
+    color: var(--ink);
+    strong {
+      @include text(sm);
+    }
+  }
+  &__cell {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    cursor: default;
+    .mark {
+      transition: transform 0.18s $ease;
+    }
+    &[data-on] .mark {
+      transform: scale(1.18);
+    }
+    &:focus-visible {
+      border-radius: radius(sm);
+      outline-offset: -3px;
+    }
+  }
+  &__day.is-today,
+  &__cell.is-today {
+    background: var(--soft);
+  }
+  @include up(md) {
+    &__row:last-child .is-today {
+      border-radius: 0 0 radius(sm) radius(sm);
+    }
+  }
+  &__streak,
+  &__best {
+    @include text(sm);
+    text-align: right;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    strong {
+      @include text(md);
+      color: var(--ink);
+    }
+  }
+  &__word {
+    @include text(xs);
+  }
+  @include up(md) {
+    &__word {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      @include size(1px);
+    }
+  }
+  // names go above their days
+  @include down(md) {
+    gap: space(2);
+    &__row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: space(3);
+    }
+    &__days {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    &__name {
+      padding-right: 0;
+    }
+    &__cell {
+      height: 40px;
+    }
+    &__row--head > :not(.matrix__days) {
+      display: none;
+    }
+    &__day.is-today,
+    &__cell.is-today {
+      border-radius: radius(sm);
+    }
+  }
+}
+
+.mark {
+  @include size(24px);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  &__ring {
+    stroke: var(--ink-faint);
+    stroke-width: 1.5;
+  }
+  &__dot {
+    fill: var(--ink-faint);
+  }
+  &__sign {
+    stroke: var(--ink-faint);
+    stroke-width: 1.75;
+  }
+  &__part {
+    stroke: var(--accent-text);
+    stroke-width: 4;
+    stroke-linecap: butt;
+  }
+  &--part &__ring {
+    stroke: var(--track);
+    stroke-width: 4;
+  }
+  &--open &__ring {
+    stroke-dasharray: 2.4 3.25;
+  }
+  &--done {
+    .mark__ring {
+      fill: var(--accent);
+      stroke: none;
+    }
+    .mark__sign {
+      stroke: var(--on-accent);
+      stroke-width: 2.2;
+    }
+  }
+}
+
+.legend {
+  @include flex(space(4));
+  @include text(sm);
+  flex-wrap: wrap;
+  row-gap: space(2);
+  margin-top: space(4);
+  padding-top: space(3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  li {
+    @include flex(space(2));
+  }
+  .mark {
+    @include size(18px);
+  }
+}
+
+// ---- charts -----------------------------------------------------------------------------
+.chart {
+  min-width: 0;
+  svg {
+    overflow: visible;
+  }
+  text {
+    font-family: font(sans);
+    fill: var(--ink-soft);
+    @include text(xs);
+  }
+  &__name {
+    font-weight: weight(semibold);
+    fill: var(--ink) !important;
+  }
+  &__day,
+  &__value {
+    text-anchor: middle;
+  }
+  &__day.is-today {
+    fill: var(--accent-text) !important;
+    font-weight: weight(bold);
+  }
+  &__value {
+    font-weight: weight(semibold);
+    font-variant-numeric: tabular-nums;
+    fill: var(--ink) !important;
+    &.is-inside {
+      fill: var(--on-series) !important;
+    }
+    &.is-zero {
+      fill: var(--ink-faint) !important;
+      font-weight: weight(regular);
+    }
+  }
+  &__grid {
+    stroke: var(--line);
+  }
+  &__goal {
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+  &__cell {
+    outline: none;
+    cursor: default;
+  }
+  &__hit {
+    fill: transparent;
+    transition: fill 0.15s;
+  }
+  &__cell[data-on] &__hit {
+    fill: var(--soft);
+  }
+  &__cell:focus-visible &__hit {
+    stroke: var(--accent-text);
+    stroke-width: 2;
+  }
+  &__marks {
+    pointer-events: none;
+  }
+  &__bar {
+    fill: var(--series);
+  }
+  &__reached {
+    fill: none;
+    stroke: var(--on-series);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &__line {
+    fill: none;
+    stroke: var(--ink-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &__dot {
+    fill: var(--mood);
+    stroke: var(--card);
+    stroke-width: 2;
+    &--energy {
+      fill: var(--energy);
+    }
+  }
+  &__energy &__line {
+    stroke: var(--energy);
+  }
+  &__area {
+    fill: var(--energy);
+    opacity: 0.14;
+  }
+  &__key {
+    @include text(xs);
+    margin-top: space(2);
+    color: var(--ink-soft);
+  }
+  &--water {
+    --series: var(--water);
+    --on-series: var(--card);
+  }
+  &--focus {
+    --series: var(--accent);
+  }
+}
+
+.tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: layer(notice);
+  width: max-content;
+  max-width: 250px;
+  padding: space(2) space(3);
+  border-radius: radius(md);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), 0 12px 28px -12px alpha(--shadow, 0.8);
+  color: var(--ink);
+  pointer-events: none;
+  @include text(sm);
+  &__title {
+    @include text(xs);
+    color: var(--ink-soft);
+  }
+  &__row {
+    @include flex(space(4), baseline, space-between);
+    span {
+      color: var(--ink-soft);
+    }
+  }
+  &__text {
+    margin-top: space(1);
+    overflow-wrap: anywhere;
+  }
+}
+
+// ---- the year ---------------------------------------------------------------------------------
+.year {
+  @include flex(space(8), stretch, space-between);
+  &__grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 34px repeat(31, minmax(0, 1fr));
+    gap: 3px;
+    max-width: 880px;
+  }
+  &__month {
+    display: contents;
+  }
+  &__date,
+  &__label {
+    @include text(xs);
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  &__date {
+    grid-area: 1 / calc(var(--d) + 1);
+    justify-self: center;
+    width: 0;
+    display: flex;
+    justify-content: center;
+  }
+  &__label {
+    grid-area: calc(var(--m) + 1) / 1;
+    align-self: center;
+  }
+  &__day {
+    grid-area: calc(var(--m) + 1) / calc(var(--d) + 1);
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--mood, transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
+    &--future {
+      box-shadow: none;
+      &::after {
+        content: '';
+        display: block;
+        @include size(3px);
+        margin: calc(50% - 1.5px) auto 0;
+        border-radius: 50%;
+        background: var(--track);
+      }
+    }
+    &.is-today {
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink);
+    }
+    &[data-on] {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 2px;
+    }
+  }
+  &__side {
+    flex: 0 0 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: space(4);
+  }
+  .legend {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    .year__day {
+      @include size(16px);
+      flex-shrink: 0;
+      border-radius: 5px;
+    }
+    strong {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  @include up(xl) {
+    .legend {
+      flex-direction: column;
+      align-items: stretch;
+      strong {
+        margin-left: auto;
+      }
+    }
+  }
+  @include down(xl) {
+    flex-direction: column;
+    gap: space(4);
+    &__grid {
+      max-width: none;
+    }
+    &__side {
+      flex: none;
+    }
+    // the invitation comes before the empty squares
+    &--empty &__side {
+      order: -1;
+    }
+  }
+  // months across, days down
+  @include down(md) {
+    &__grid {
+      grid-template-columns: 20px repeat(12, minmax(0, 1fr));
+    }
+    &__date {
+      grid-area: calc(var(--d) + 1) / 1;
+      align-self: center;
+      justify-self: start;
+      height: 0;
+      align-items: center;
+      width: auto;
+    }
+    &__label {
+      grid-area: 1 / calc(var(--m) + 1);
+      justify-self: center;
+      font-size: 11px;
+    }
+    &__day {
+      grid-area: calc(var(--d) + 1) / calc(var(--m) + 1);
+      aspect-ratio: auto;
+      height: 18px;
+      &--future::after {
+        margin-top: 7.5px;
+      }
+    }
+  }
+}
+
+// ---- the same figures as text -------------------------------------------------------------------
+.numbers {
+  summary {
+    @include text(sm);
+    @include flex(space(2));
+    width: max-content;
+    padding: space(3) 0;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    .#{$ui}-icon {
+      transition: transform 0.2s $ease;
+    }
+    border-radius: radius(sm);
+    font-weight: weight(semibold);
+    cursor: pointer;
+  }
+  &[open] summary .#{$ui}-icon {
+    transform: rotate(90deg);
+  }
+  &.#{$ui}-card {
+    padding-block: space(1);
+    &[open] {
+      padding-bottom: space(4);
+    }
+  }
+  table {
+    @include text(sm);
+    width: 100%;
+    max-width: 880px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: space(2) space(1);
+    border-top: 1px solid var(--line);
+    text-align: right;
+    font-weight: weight(regular);
+    white-space: nowrap;
+  }
+  thead th {
+    border-top: 0;
+    color: var(--ink-soft);
+  }
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+    font-weight: weight(semibold);
+  }
+  @include down(sm) {
+    table {
+      @include text(xs);
+    }
+    th,
+    td {
+      padding-inline: 2px;
+    }
+  }
+}

@@ -70,3 +70,14 @@ export function playChime(kind = 'work') {
   bell(c, out, second, t + 0.5, 0.26);
   setTimeout(() => out.disconnect(), 4500);
 }
+
+/** One soft bell for a finished habit. */
+export function playBell() {
+  const c = getCtx();
+  if (!c) return;
+  const out = c.createGain();
+  out.gain.value = 0.7;
+  out.connect(c.destination);
+  bell(c, out, 1318.5, c.currentTime + 0.02, 0.16);
+  setTimeout(() => out.disconnect(), 4000);
+}

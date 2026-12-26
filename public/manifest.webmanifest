@@ -1,0 +1,23 @@
+{
+  "name": "Stillpond: Digital Planner",
+  "short_name": "Stillpond",
+  "description": "A calm digital planner with habits, tasks and a focus timer, on a living koi pond.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4e6d4",
+  "theme_color": "#f4e6d4",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+@use '../../styles/abstracts' as *;
+
+.quick {
+  display: grid;
+  gap: space(4);
+  margin-top: space(4);
+
+  &__text {
+    min-height: 120px;
+  }
+  &__list {
+    display: grid;
+    gap: space(2);
+    max-height: 36vh;
+    padding-bottom: space(3);
+    scrollbar-width: thin;
+    // rows fade out at the end instead of being cut off
+    mask-image: linear-gradient(#000 calc(100% - #{space(5)}), transparent);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  &__row {
+    @include flex(space(3), flex-start);
+  }
+  // the same width for both kinds, so the titles line up
+  &__kind {
+    position: relative;
+    flex-shrink: 0;
+    width: 86px;
+    padding: 0 space(3) 0 space(2);
+    color: var(--ink);
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+  }
+  &__title {
+    font-weight: weight(semibold);
+    overflow-wrap: anywhere;
+  }
+  &__facts {
+    @include flex(0 space(4));
+    @include text(sm);
+    flex-wrap: wrap;
+    color: var(--ink-soft);
+    li {
+      @include flex(space(1));
+    }
+  }
+  &__examples {
+    display: grid;
+    gap: space(3);
+  }
+}

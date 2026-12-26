@@ -1,0 +1,63 @@
+// Pieces of the timer that show on every page: the start dialog, the coffee toast, the player.
+@use '../../styles/abstracts' as *;
+
+.rhythm {
+  height: 48px;
+  padding: 0 space(4);
+  border-radius: radius(md);
+}
+
+.coffee-toast {
+  @include surface;
+  @include flex(space(3));
+  position: fixed;
+  top: space(4);
+  right: space(4);
+  z-index: layer(notice);
+  width: min(340px, calc(100vw - #{space(8)}));
+  padding: space(3) space(4);
+  background: var(--card);
+  animation: pop-in 0.45s $ease-spring;
+
+  &__cup {
+    @include size(52px);
+    flex-shrink: 0;
+  }
+}
+.cup-body { fill: #fbf7f2; stroke: var(--accent); stroke-width: 2.5; }
+.cup-handle { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.cup-coffee { fill: #6b4226; }
+.cup-saucer { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.cup-steam {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: steam 2.6s ease-in-out infinite;
+  @for $i from 2 through 3 {
+    &-#{$i} {
+      animation-delay: ($i - 1) * 0.6s;
+    }
+  }
+}
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(4px); }
+  40% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.music {
+  overflow: hidden;
+  &__frame {
+    position: relative;
+    height: 200px; // YouTube asks for at least 200 pixels
+    background: #000;
+    iframe {
+      position: absolute;
+      inset: 0;
+      @include size(100%);
+      border: 0;
+    }
+  }
+}

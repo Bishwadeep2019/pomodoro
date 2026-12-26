@@ -1,0 +1,178 @@
+@use '../abstracts' as *;
+
+.#{$ui}-field {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+  min-width: 0;
+}
+.#{$ui}-label {
+  @include text(sm);
+  font-weight: weight(semibold);
+}
+.#{$ui}-hint {
+  @include text(xs);
+  color: var(--ink-faint);
+  font-weight: weight(regular);
+}
+
+.#{$ui}-input,
+.#{$ui}-select,
+.#{$ui}-textarea {
+  @include text(md);
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 space(4);
+  border: 0;
+  border-radius: radius(md);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  transition: box-shadow 0.15s;
+  &::placeholder {
+    color: var(--ink-faint);
+    opacity: 1;
+  }
+  @include hover {
+    box-shadow: inset 0 0 0 1px var(--ink-faint);
+  }
+  &:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent-text);
+  }
+  &[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 2px #e5484d;
+  }
+  // iOS zooms into inputs with text under 16px
+  @media (pointer: coarse) {
+    font-size: 16px;
+  }
+}
+.#{$ui}-textarea {
+  height: auto;
+  min-height: 96px;
+  padding: space(3) space(4);
+  resize: vertical;
+}
+.#{$ui}-select option {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.#{$ui}-switch {
+  @include button-reset;
+  @include size(50px, 30px);
+  flex-shrink: 0;
+  position: relative;
+  border-radius: radius(pill);
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color 0.25s;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    @include size(24px);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+    transition: transform 0.25s $ease-spring;
+  }
+  &[aria-checked='true'] {
+    background: var(--accent);
+    &::after {
+      transform: translateX(20px);
+      background: var(--on-accent);
+    }
+  }
+}
+
+// Set --fill (0% to 100%) inline to colour the part before the thumb.
+.#{$ui}-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  @mixin track {
+    height: 8px;
+    border-radius: radius(pill);
+    background: linear-gradient(90deg, var(--accent) var(--fill, 50%), var(--track) var(--fill, 50%));
+  }
+  @mixin thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    @include size(26px);
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line), 0 3px 8px rgb(0 0 0 / 0.3);
+  }
+  &::-webkit-slider-runnable-track {
+    @include track;
+  }
+  &::-webkit-slider-thumb {
+    @include thumb;
+    margin-top: -9px; // centres it on the thinner track
+  }
+  &::-moz-range-track {
+    @include track;
+  }
+  &::-moz-range-thumb {
+    @include thumb;
+  }
+}
+
+.#{$ui}-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: space(1);
+  &__value {
+    min-width: 36px;
+    text-align: center;
+    font-weight: weight(bold);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Round tick box. --lg for the main action on a tile.
+.#{$ui}-check {
+  @include button-reset;
+  @include pressable;
+  @include size(26px);
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.75px var(--ink-faint);
+  color: var(--on-accent);
+  // a bigger touch target than it looks
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  .#{$ui}-icon {
+    opacity: 0;
+    stroke-width: 2.2;
+  }
+  @include hover {
+    box-shadow: inset 0 0 0 2px var(--accent-text);
+  }
+  &[aria-checked='true'],
+  &--on {
+    background: var(--accent);
+    box-shadow: none;
+    .#{$ui}-icon {
+      opacity: 1;
+    }
+    @include hover {
+      box-shadow: none;
+    }
+  }
+}

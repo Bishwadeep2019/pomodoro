@@ -1,0 +1,121 @@
+@use 'sass:list';
+@use '../abstracts' as *;
+
+// Utilities come last in main.scss, so one class always wins over a component default.
+
+// ---- spacing: u-p-4, u-px-3, u-mt-2, u-gap-3 -----------------------------------
+$sides: (
+  '': ('',),
+  't': ('-top',),
+  'r': ('-right',),
+  'b': ('-bottom',),
+  'l': ('-left',),
+  'x': ('-left', '-right'),
+  'y': ('-top', '-bottom'),
+);
+@each $property, $short in (padding: p, margin: m) {
+  @each $side, $suffixes in $sides {
+    @each $step, $value in $spaces {
+      .#{$util}-#{$short}#{$side}-#{$step} {
+        @each $suffix in $suffixes {
+          #{$property}#{$suffix}: $value;
+        }
+      }
+    }
+  }
+}
+@each $step, $value in $spaces {
+  .#{$util}-gap-#{$step} {
+    gap: $value;
+  }
+}
+
+// ---- type: u-text-sm, u-bold, u-serif ---------------------------------------------
+@each $name, $pair in $texts {
+  .#{$util}-text-#{$name} {
+    @include text($name);
+  }
+}
+@each $name, $value in $weights {
+  .#{$util}-#{$name} {
+    font-weight: $value;
+  }
+}
+@each $name, $stack in $fonts {
+  .#{$util}-#{$name} {
+    font-family: $stack;
+  }
+}
+@each $name, $variable in ('ink': ink, 'soft': ink-soft, 'faint': ink-faint, 'accent': accent-text, 'gold': accent-2) {
+  .#{$util}-#{$name} {
+    color: var(--#{$variable});
+  }
+}
+
+// ---- shape and tint: u-radius-lg, u-tint-sky ------------------------------------------
+@each $name, $value in $radii {
+  .#{$util}-radius-#{$name} {
+    border-radius: $value;
+  }
+}
+@each $name in $tints {
+  .#{$util}-tint-#{$name} {
+    --tint: var(--tint-#{$name});
+  }
+}
+
+// ---- layout: u-grid-3, u-hide-below-lg ---------------------------------------------------
+@for $columns from 1 through 4 {
+  .#{$util}-grid-#{$columns} {
+    display: grid;
+    grid-template-columns: repeat($columns, minmax(0, 1fr));
+  }
+}
+@each $name, $value in $breakpoints {
+  .#{$util}-hide-below-#{$name} {
+    @include down($name) {
+      display: none !important;
+    }
+  }
+  .#{$util}-hide-above-#{$name} {
+    @include up($name) {
+      display: none !important;
+    }
+  }
+}
+
+// ---- one-offs, still generated from a map ------------------------------------------------------
+$singles: (
+  flex: (display: flex, align-items: center),
+  col: (display: flex, flex-direction: column),
+  wrap: (flex-wrap: wrap),
+  between: (justify-content: space-between),
+  center: (justify-content: center),
+  end: (justify-content: flex-end),
+  start: (align-items: flex-start),
+  grow: (flex: 1, min-width: 0),
+  push: (margin-left: auto),
+  full: (width: 100%),
+  text-center: (text-align: center),
+  nowrap: (white-space: nowrap),
+  tabular: (font-variant-numeric: tabular-nums),
+  relative: (position: relative),
+);
+@each $name, $rules in $singles {
+  .#{$util}-#{$name} {
+    @each $property, $value in $rules {
+      #{$property}: $value;
+    }
+  }
+}
+.#{$util}-truncate {
+  @include truncate;
+}
+.#{$util}-sr-only {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  @include size(1px);
+}

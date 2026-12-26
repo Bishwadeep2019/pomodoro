@@ -1,0 +1,321 @@
+@use 'sass:list';
+@use 'sass:math';
+@use '../../styles/abstracts' as *;
+
+// Prints are bright paper in every light, a little warmer after dark.
+.vision {
+  --paper: #ffffff;
+  --paper-ink: #38241a;
+  [data-theme='night'] & {
+    --paper: #f3ebdf;
+  }
+
+  &__intro {
+    display: grid;
+    gap: space(1);
+  }
+
+  // ---- the board --------------------------------------------------------------
+  &__board {
+    isolation: isolate; // card layers stay inside
+    background: radial-gradient(var(--track) 1.2px, transparent 1.4px) 0 0 / 22px 22px, var(--card);
+    min-height: 420px;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 3px var(--accent-text);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    &--dropping::after {
+      opacity: 1;
+    }
+    &--moving {
+      cursor: grabbing;
+    }
+  }
+  &__drop {
+    @include text(md);
+    position: absolute;
+    left: 50%;
+    bottom: space(5);
+    z-index: 2000;
+    padding: space(2) space(5);
+    border-radius: radius(pill);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: weight(semibold);
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  // ---- below the board --------------------------------------------------------------
+  &__foot {
+    @include flex(space(2), center, space-between);
+    flex-wrap: wrap;
+    margin-top: space(3);
+  }
+  &__hint {
+    @include text(xs);
+    padding: space(2) space(4);
+    border-radius: radius(pill);
+    color: var(--ink-soft);
+    kbd {
+      padding: 1px space(1);
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 1px var(--line);
+      color: var(--ink);
+      font-family: font(sans);
+      font-weight: weight(semibold);
+      + kbd {
+        margin-left: 2px;
+      }
+      &:not(:first-of-type):not(kbd + kbd) {
+        margin-left: space(2);
+      }
+    }
+  }
+  &__hint-touch {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    &__hint-touch {
+      display: inline;
+    }
+    &__hint-keys {
+      @include size(1px);
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  &__link {
+    @include button-reset;
+    position: relative;
+    margin-left: space(1);
+    color: var(--ink);
+    font-weight: weight(semibold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    // a bigger touch target than it looks
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -14px (-(space(3)));
+    }
+  }
+  @include down(md) {
+    .page__head > :last-child {
+      width: 100%;
+      margin-left: 0;
+      .ui-btn {
+        flex: 1;
+      }
+    }
+  }
+}
+
+.vision-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: space(3);
+  padding: space(6);
+  color: var(--ink-soft);
+  text-align: center;
+  pointer-events: none;
+  h2 {
+    color: var(--ink);
+  }
+  p {
+    max-width: 38ch;
+  }
+}
+
+// A strip with zigzag ends: down the right side, then up the left.
+$teeth: 4;
+$torn: ();
+@for $i from 0 through $teeth * 2 {
+  $torn: list.append($torn, calc(100% - #{$i % 2 * 3px}) #{math.percentage(math.div($i, $teeth * 2))}, comma);
+}
+@for $i from $teeth * 2 through 0 {
+  $torn: list.append($torn, #{$i % 2 * 3px} #{math.percentage(math.div($i, $teeth * 2))}, comma);
+}
+
+// ---- cards --------------------------------------------------------------------------
+.vision-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  cursor: grab;
+  touch-action: none; // a finger on a card moves the card; elsewhere it scrolls
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  border-radius: 3px;
+  filter: drop-shadow(0 1px 1px alpha(--shadow, 0.3)) drop-shadow(0 12px 14px alpha(--shadow, 0.34));
+  .vision__board--moving & {
+    cursor: inherit;
+  }
+  &[aria-current]:focus-visible {
+    outline: none; // the frame shows it
+  }
+
+  // Washi tape: see-through colour, woven stripes and torn ends.
+  &__tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    z-index: 1;
+    width: clamp(56px, var(--w) * 0.36, 104px);
+    height: 24px;
+    background:
+      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.34) 0 4px, transparent 4px 10px),
+      color-mix(in srgb, var(--tape, oklch(from rgb(var(--tint)) 0.84 0.07 h)) 88%, transparent);
+    clip-path: polygon($torn);
+    translate: -50% 0;
+    rotate: -2.5deg;
+  }
+
+  &--photo {
+    padding: calc(var(--w) * 0.05) calc(var(--w) * 0.05) 0;
+    background: var(--paper);
+    color: var(--paper-ink);
+  }
+  &__photo {
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--paper-ink) 12%, var(--paper));
+    img,
+    svg {
+      @include size(100%);
+      object-fit: cover;
+      pointer-events: none;
+    }
+  }
+  &__caption {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--w) * 0.17);
+    padding: space(1) 0;
+    font-size: clamp(15px, var(--w) * 0.075, 23px);
+    font-family: font(serif);
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  &--words {
+    --tape: color-mix(in srgb, rgb(var(--tint)) 55%, white);
+    background: color-mix(in srgb, rgb(var(--tint)) 88%, var(--card));
+    color: var(--ink);
+    [data-theme='night'] & {
+      background: color-mix(in srgb, rgb(var(--tint)) 34%, var(--card));
+    }
+  }
+  &__words {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--w) * 0.5);
+    padding: space(4) calc(var(--w) * 0.08) space(3);
+    font-size: max(15px, var(--w) * var(--letters));
+    font-family: font(serif);
+    line-height: 1.12;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+
+// ---- the chosen card ------------------------------------------------------------------
+.vision-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border: 2px solid var(--accent-text);
+    border-radius: 8px;
+  }
+  &__handle {
+    @include size(40px);
+    position: absolute;
+    right: -24px;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    touch-action: none;
+    color: var(--on-accent);
+    font-size: 13px;
+    &::before {
+      content: '';
+      @include size(28px);
+      position: absolute;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--card), 0 4px 10px alpha(--shadow, 0.4);
+    }
+    .ui-icon {
+      position: relative;
+      stroke-width: 2;
+    }
+    &--tilt {
+      top: -24px;
+      cursor: grab;
+    }
+    &--resize {
+      bottom: -24px;
+      cursor: nwse-resize;
+    }
+  }
+}
+
+.vision-bar {
+  @include flex(space(1), center, center);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  height: 52px;
+  padding: space(1);
+  border-radius: radius(pill);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line), 0 14px 28px -12px alpha(--shadow, 0.6);
+  animation: fade-in 0.18s ease-out;
+}
+
+.vision-tint {
+  @include button-reset;
+  @include size(40px);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  &::before {
+    content: '';
+    @include size(24px);
+    border-radius: 50%;
+    background: rgb(var(--tint));
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 2px 3px rgb(255 255 255 / 0.4);
+    transition: scale 0.2s $ease-spring;
+  }
+  &[aria-pressed='true']::before {
+    box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink);
+  }
+  @include hover {
+    &::before {
+      scale: 1.12;
+    }
+  }
+}

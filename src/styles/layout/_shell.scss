@@ -1,0 +1,238 @@
+@use '../abstracts' as *;
+
+$rail: 236px;
+$rail-slim: 88px;
+
+.brand {
+  @include text(xl);
+  display: grid;
+  font-family: font(serif);
+  line-height: 0.95;
+  small {
+    @include text(xs);
+    color: var(--ink-soft);
+    font-family: font(sans);
+    font-weight: weight(medium);
+  }
+}
+.brand-mark {
+  @include size(36px);
+  flex-shrink: 0;
+}
+
+.app {
+  position: relative;
+  z-index: layer(page);
+  min-height: 100vh;
+  padding: space(4);
+  --dock: 0px;
+
+  @include up(lg) {
+    padding: space(5) space(6) space(8) calc(#{$rail-slim} + #{space(6)});
+  }
+  @include up(xl) {
+    padding-left: calc(#{$rail} + #{space(6)});
+  }
+  @include down(lg) {
+    --dock: 84px;
+    padding-bottom: calc(var(--dock) + #{space(6)} + env(safe-area-inset-bottom));
+  }
+  &--music {
+    padding-bottom: 280px;
+  }
+}
+
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  animation: fade-in 0.35s ease-out;
+  &__head {
+    @include flex(space(3), center);
+    flex-wrap: wrap;
+    margin-bottom: space(4);
+  }
+  &__title {
+    @include text(2xl);
+  }
+}
+
+// ---- navigation: a side bar on wide screens, a floating tab bar on phones ------------
+.nav {
+  position: fixed;
+  z-index: layer(nav);
+  display: flex;
+
+  &__brand {
+    @include flex(space(3));
+    @include text(xl);
+    padding: space(1) space(2) space(4);
+    font-family: font(serif);
+  }
+  &__links {
+    display: flex;
+    gap: space(1);
+  }
+  &__link {
+    @include button-reset;
+    @include pressable;
+    @include flex(space(3));
+    @include text(md);
+    padding: 6px;
+    border-radius: radius(md);
+    color: var(--ink-soft);
+    font-weight: weight(medium);
+    text-decoration: none;
+    @include hover {
+      background: color-mix(in srgb, var(--card) 55%, transparent);
+      color: var(--ink);
+    }
+    &[aria-current='page'] {
+      color: var(--ink);
+      font-weight: weight(semibold);
+      .nav__icon {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+    }
+  }
+  &__icon {
+    @include size(36px);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    transition: background-color 0.25s, color 0.25s;
+    .#{$ui}-icon {
+      @include size(21px);
+    }
+  }
+  &__clock {
+    @include button-reset;
+    @include pressable;
+    display: grid;
+    gap: 2px;
+    padding: space(3) space(4);
+    border-radius: radius(lg);
+    background: var(--card);
+    text-align: left;
+    strong {
+      @include text(xl);
+      font-weight: weight(semibold);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @include up(lg) {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    flex-direction: column;
+    gap: space(3);
+    width: $rail-slim;
+    padding: space(6) space(4) space(5);
+    overflow-y: auto;
+    scrollbar-width: none;
+    &__links {
+      flex-direction: column;
+    }
+    &__link[aria-current='page'] {
+      background: var(--card);
+      box-shadow: 0 8px 20px -14px alpha(--shadow, 0.5);
+    }
+    &__foot {
+      display: flex;
+      flex-direction: column;
+      gap: space(1);
+      margin-top: auto;
+    }
+  }
+  @media (min-width: bp(lg)) and (max-width: (bp(xl) - 0.02px)) {
+    &__link {
+      justify-content: center;
+    }
+    &__brand {
+      justify-content: center;
+      padding: space(1) 0 space(4);
+    }
+    &__label {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      @include size(1px);
+    }
+    &__clock {
+      padding: space(2) 0;
+      text-align: center;
+      strong {
+        @include text(md);
+      }
+    }
+  }
+  @include up(xl) {
+    width: $rail;
+  }
+
+  @include down(lg) {
+    left: 50%;
+    bottom: calc(#{space(3)} + env(safe-area-inset-bottom));
+    width: min(440px, calc(100vw - #{space(6)}));
+    padding: space(2);
+    border-radius: 30px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--line), 0 18px 40px -16px alpha(--shadow, 0.6);
+    translate: -50% 0;
+    &__brand,
+    &__foot {
+      display: none;
+    }
+    &__links {
+      width: 100%;
+    }
+    &__link {
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      padding: 0;
+      font-size: 11px;
+    }
+    &__icon {
+      @include size(46px, 32px);
+      border-radius: 16px;
+    }
+    &__clock {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + #{space(2)});
+      padding: space(2) space(4);
+      border-radius: radius(pill);
+      box-shadow: 0 0 0 1px var(--line), 0 12px 26px -12px alpha(--shadow, 0.6);
+      grid-auto-flow: column;
+      align-items: center;
+      gap: space(2);
+      strong {
+        @include text(md);
+      }
+    }
+  }
+}
+
+.topbar {
+  @include flex(space(2));
+  margin-bottom: space(4);
+  &__button {
+    background: var(--card);
+  }
+  @include up(lg) {
+    display: none;
+  }
+}
+
+// The music player floats, so it keeps playing on every page.
+.music-dock {
+  position: fixed;
+  right: space(4);
+  bottom: calc(#{space(4)} + var(--dock, 0px) + env(safe-area-inset-bottom));
+  z-index: layer(nav);
+  width: min(320px, calc(100vw - #{space(8)}));
+}

@@ -1,0 +1,21 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+@mixin -theme($theme) {
+  @each $name, $value in $theme {
+    @if $name == scheme {
+      color-scheme: $value;
+    } @else {
+      --#{$name}: #{$value};
+    }
+  }
+}
+
+:root {
+  @include -theme(map.get($themes, $default-theme));
+}
+@each $name, $theme in $themes {
+  [data-theme='#{$name}'] {
+    @include -theme($theme);
+  }
+}
