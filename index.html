@@ -24,7 +24,7 @@
         var light = hour < 5 || hour >= 20 ? 'night' : hour < 10 ? 'dawn' : hour < 17 ? 'day' : 'dusk';
         try {
           var time = JSON.parse(localStorage.getItem('pomodoro-prefs')).time;
-          if (time && time !== 'auto') light = time;
+          if (['dawn', 'day', 'dusk', 'night'].includes(time)) light = time;
         } catch (e) {}
         document.documentElement.dataset.theme = location.hash === '#/focus' ? 'work' : light;
       })();

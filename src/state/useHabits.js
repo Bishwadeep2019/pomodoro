@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
-import { loadHabits, normalizeHabit } from '../lib/habits.js';
+import { cleanHabits, cleanLog, loadHabits, normalizeHabit } from '../lib/habits.js';
 import { useSaved } from './useSaved.js';
 
 /** Habits, their log, and every change that can be made to them. */
 export function useHabits() {
-  const [habits, setHabits] = useSaved('habits', [], loadHabits);
-  const [log, setLog] = useSaved('habit-log', {});
+  const [habits, setHabits] = useSaved('habits', [], { load: loadHabits, clean: cleanHabits });
+  const [log, setLog] = useSaved('habit-log', {}, { clean: cleanLog });
 
   const actions = useMemo(
     () => ({

@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { dayKey, loadTasks, makeTask, saveTasks } from '../lib/tasks.js';
+import { useCallback, useMemo } from 'react';
+import { cleanTasks, dayKey, loadTasks, makeTask } from '../lib/tasks.js';
+import { useSaved } from './useSaved.js';
 
 /** The planner's task list and every change that can be made to it. */
 export function useTasks() {
-  const [tasks, setTasks] = useState(loadTasks);
-  useEffect(() => saveTasks(tasks), [tasks]);
+  const [tasks, setTasks] = useSaved('tasks', [], { load: loadTasks, clean: cleanTasks });
 
   const patch = useCallback(
     (id, change) => setTasks((list) => list.map((t) => (t.id === id ? { ...t, ...change(t) } : t))),
-    []
+    [setTasks]
   );
 
   const actions = useMemo(
@@ -25,7 +25,7 @@ export function useTasks() {
       removeSamples: () => setTasks((list) => list.filter((t) => !t.sample)),
       clear: () => setTasks([]),
     }),
-    [patch]
+    [patch, setTasks]
   );
 
   return { tasks, ...actions };

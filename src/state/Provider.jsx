@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { playBell, unlockAudio } from '../lib/audio.js';
 import { playCrackers } from '../lib/crackers.js';
-import { dayOf, moodOfDay } from '../lib/days.js';
+import { cleanDays, dayOf, moodOfDay } from '../lib/days.js';
 import { isDone, isDue } from '../lib/habits.js';
 import { loadPlan } from '../lib/plan.js';
-import { clearStorage } from '../lib/storage.js';
+import { asRecord, clearStorage, watchStorage } from '../lib/storage.js';
 import { tasksForDay } from '../lib/tasks.js';
 import { clearVision, removeVisionSamples } from '../lib/visionStore.js';
 import { useRoute } from '../app/useRoute.js';
@@ -16,6 +16,15 @@ import { useTasks } from './useTasks.js';
 
 const NOTICE_MS = 7000;
 export const DEFAULT_PREFS = { name: '', time: 'auto', waterGoal: 8 };
+const LIGHTS = ['auto', 'dawn', 'day', 'dusk', 'night'];
+const cleanPrefs = (saved) => {
+  const p = { ...DEFAULT_PREFS, ...asRecord(saved) };
+  return {
+    name: typeof p.name === 'string' ? p.name : '',
+    time: LIGHTS.includes(p.time) ? p.time : 'auto',
+    waterGoal: Number.isInteger(p.waterGoal) && p.waterGoal >= 1 && p.waterGoal <= 20 ? p.waterGoal : DEFAULT_PREFS.waterGoal,
+  };
+};
 
 const PlannerContext = createContext(null);
 const FocusContext = createContext(null);
@@ -33,8 +42,8 @@ export function Provider({ children }) {
   const { today, now } = useNow();
   const taskStore = useTasks();
   const habitStore = useHabits();
-  const [days, setDays] = useSaved('days', {});
-  const [prefs, setPrefsState] = useSaved('prefs', DEFAULT_PREFS);
+  const [days, setDays] = useSaved('days', {}, { clean: cleanDays });
+  const [prefs, setPrefsState] = useSaved('prefs', DEFAULT_PREFS, { clean: cleanPrefs });
 
   const [starting, setStarting] = useState(null); // item shown in the start dialog
   const [panel, setPanel] = useState(null); // 'quickadd' | 'settings' | null
@@ -61,6 +70,8 @@ export function Provider({ children }) {
     const id = setTimeout(() => setNotice(null), NOTICE_MS);
     return () => clearTimeout(id);
   }, [notice]);
+
+  useEffect(() => watchStorage(() => notify("This browser can't save right now. New changes will be lost when you close the page.")), []);
 
   const patchDay = (change) => setDays((all) => ({ ...all, [today]: { ...dayOf(all, today), ...change(dayOf(all, today)) } }));
 
@@ -129,6 +140,7 @@ export function Provider({ children }) {
       habitStore.setValue(habit.id, today, value);
       if (!before && value >= habit.target) {
         celebrate('habit', point);
+        if (isLinked('habit', habit.id)) letGo();
         announce(`${habit.name} done.`);
       }
     },
@@ -158,6 +170,7 @@ export function Provider({ children }) {
       taskStore.removeSamples();
       habitStore.removeSamples();
       removeVisionSamples();
+      notify('Samples removed.');
     },
   };
   const names = Object.keys(latest.current).join(' ');
@@ -214,9 +227,8 @@ export function Provider({ children }) {
       habitStore.clear();
       setDays({});
       setPrefsState(DEFAULT_PREFS);
-      setNotice(null);
       setPanel(null);
-      announce('All data cleared.');
+      notify('All data cleared.');
     },
   };
 

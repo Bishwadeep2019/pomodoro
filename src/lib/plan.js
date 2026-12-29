@@ -1,4 +1,6 @@
 // All times are stored in seconds.
+import { readJson, writeJson } from './storage.js';
+
 export const LIMITS = {
   focusSec: [5, 180 * 60],
   breakSec: [5, 120 * 60],
@@ -35,23 +37,17 @@ export function normalizePlan(p, fallback = DEFAULT_PLAN) {
 }
 
 export function loadPlan() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('pomodoro-plan'));
-    if (!saved) return DEFAULT_PLAN;
-    // migrate the older minutes-based format
-    if (saved.focusSec === undefined && saved.focus !== undefined) {
-      saved.focusSec = saved.focus * 60;
-      saved.breakSec = saved.break * 60;
-    }
-    return normalizePlan(saved);
-  } catch {
-    return DEFAULT_PLAN;
+  const saved = readJson('plan', null);
+  if (!saved || typeof saved !== 'object') return DEFAULT_PLAN;
+  // migrate the older minutes-based format
+  if (saved.focusSec === undefined && saved.focus !== undefined) {
+    saved.focusSec = saved.focus * 60;
+    saved.breakSec = saved.break * 60;
   }
+  return normalizePlan(saved);
 }
 
-export function savePlan(plan) {
-  localStorage.setItem('pomodoro-plan', JSON.stringify(plan));
-}
+export const savePlan = (plan) => writeJson('plan', plan);
 
 // ---- form draft <-> plan --------------------------------------------------
 export const planToDraft = (p) => ({

@@ -13,11 +13,11 @@ import {
   savePlan,
 } from '../lib/plan.js';
 import { DEFAULT_SOUNDS, loadSounds, saveSounds, youtubeId } from '../lib/sounds.js';
-import { PREFIX } from '../lib/storage.js';
+import { readText, writeText } from '../lib/storage.js';
 import { useCountdown } from './useCountdown.js';
+import { useSaved } from './useSaved.js';
 
-const COFFEE_KEY = `${PREFIX}coffee`;
-const SOUND_KEY = `${PREFIX}sound`;
+const cleanCoffee = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 const SEC = 1000;
 const HOLD_MS = 2400; // chime plays, clock holds 00:00, then the next phase starts
 const PREVIEW_MS = 6000;
@@ -39,9 +39,9 @@ export function usePomodoro({ onSession, onLinked, announce }) {
   const timer = useCountdown(focusFor(plan, 0) * SEC);
   const { durationMs, remainingMs, status } = timer;
 
-  const [coffee, setCoffee] = useState(() => Number(localStorage.getItem(COFFEE_KEY)) || 0);
+  const [coffee, setCoffee] = useSaved('coffee', 0, { clean: cleanCoffee });
   const [toast, setToast] = useState(null);
-  const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
+  const [soundOn, setSoundOn] = useState(() => readText('sound') !== 'off');
   const [sounds, setSounds] = useState(loadSounds);
   const [preview, setPreview] = useState(null); // 'work' | 'break' | null
 
@@ -65,9 +65,7 @@ export function usePomodoro({ onSession, onLinked, announce }) {
   const goNext = (completed) => {
     if (!isBreak) {
       if (completed) {
-        const next = coffee + 1;
-        setCoffee(next);
-        localStorage.setItem(COFFEE_KEY, String(next));
+        setCoffee((n) => n + 1);
         onSession(sessionMinutes);
         if (link) onLinked(link, sessionMinutes);
         setToast({ id: Date.now(), title: 'Mission complete', body: 'Coffee earned. Enjoy your break.' });
@@ -242,7 +240,7 @@ export function usePomodoro({ onSession, onLinked, announce }) {
     },
     toggleSound: () => {
       unlockAudio();
-      localStorage.setItem(SOUND_KEY, soundOn ? 'off' : 'on');
+      writeText('sound', soundOn ? 'off' : 'on');
       setSoundOn(!soundOn);
     },
     /** Back to a fresh install. Storage itself is emptied by the caller. */

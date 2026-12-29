@@ -1,5 +1,5 @@
 // Planner tasks (persisted) and the small date helpers they need.
-const KEY = 'pomodoro-tasks';
+import { readJson, writeJson } from './storage.js';
 
 export const MAX_POMOS = 8;
 const TITLE_MAX = 120;
@@ -58,23 +58,28 @@ const sampleTasks = (today) =>
     { title: 'Review what I learned', day: addDays(today, 1), time: '09:30', pomos: 2 },
   ].map((t) => makeTask({ ...t, sample: true }));
 
-const isTask = (t) => t && typeof t.id === 'string' && typeof t.title === 'string' && /^\d{4}-\d\d-\d\d$/.test(t.day);
+const STATUSES = ['todo', 'doing', 'done'];
+const isDay = (day) => /^\d{4}-\d\d-\d\d$/.test(day) && dayKey(keyToDate(day)) === day;
+const isTask = (t) => t && typeof t.id === 'string' && typeof t.title === 'string' && isDay(t.day);
+
+/** The usable tasks in what was saved, with any damaged field put right. */
+export const cleanTasks = (saved) =>
+  (Array.isArray(saved) ? saved : []).filter(isTask).map((t) => ({
+    ...t,
+    time: /^\d\d:\d\d$/.test(t.time) ? t.time : '',
+    pomos: clampPomos(t.pomos),
+    donePomos: Math.max(0, Math.round(Number(t.donePomos)) || 0),
+    status: STATUSES.includes(t.status) ? t.status : 'todo',
+    doneOn: isDay(t.doneOn) ? t.doneOn : null,
+  }));
 
 /** Saved tasks, or the samples on the very first visit. */
 export function loadTasks() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (Array.isArray(saved)) return saved.filter(isTask);
-  } catch {
-    // unreadable data: fall through to the samples
-  }
+  const saved = readJson('tasks', null);
+  if (Array.isArray(saved)) return cleanTasks(saved);
   const samples = sampleTasks(dayKey());
-  saveTasks(samples);
+  writeJson('tasks', samples);
   return samples;
-}
-
-export function saveTasks(tasks) {
-  localStorage.setItem(KEY, JSON.stringify(tasks));
 }
 
 export const isCarriedOver = (t, today) => t.day < today && t.status !== 'done';

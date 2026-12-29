@@ -1,5 +1,5 @@
 import { addDays, dayKey, keyToDate } from './tasks.js';
-import { readJson, writeJson } from './storage.js';
+import { asRecord, readJson, writeJson } from './storage.js';
 
 export const TINTS = ['peach', 'butter', 'mint', 'sky', 'lilac', 'rose'];
 export const HABIT_ICONS = ['leaf', 'book', 'dumbbell', 'moon', 'sun', 'pill', 'pen', 'walk', 'heart', 'code', 'music', 'brush'];
@@ -22,7 +22,7 @@ export const weekday = (day) => (keyToDate(day).getDay() + 6) % 7;
 /** Fills in and cleans up habit fields; used for new habits and for edits. */
 export function normalizeHabit(h) {
   const kind = KINDS[h.kind] ? h.kind : 'check';
-  const days = [...new Set(h.days ?? EVERY_DAY)].filter((d) => EVERY_DAY.includes(d)).sort();
+  const days = [...new Set(Array.isArray(h.days) ? h.days : EVERY_DAY)].filter((d) => EVERY_DAY.includes(d)).sort();
   return {
     id: h.id ?? newId(),
     name: String(h.name ?? '').trim().slice(0, NAME_MAX) || 'New habit',
@@ -49,16 +49,28 @@ const samples = () =>
     { name: 'Phone away by ten', icon: 'moon', tint: 'lilac', kind: 'check', time: '22:00' },
   ].map((h) => normalizeHabit({ ...h, sample: true }));
 
+/** The usable habits in what was saved. */
+export const cleanHabits = (saved) => (Array.isArray(saved) ? saved : []).filter((h) => h && h.id).map(normalizeHabit);
+
 /** Saved habits, or the samples on the very first visit. */
 export function loadHabits() {
   const saved = readJson('habits', null);
-  if (Array.isArray(saved)) return saved.filter((h) => h && h.id).map(normalizeHabit);
+  if (Array.isArray(saved)) return cleanHabits(saved);
   const first = samples();
   writeJson('habits', first);
   return first;
 }
 
 // ---- the log: { [day]: { [habitId]: value } } ---------------------------------
+/** The log without anything that is not a number. */
+export const cleanLog = (saved) =>
+  Object.fromEntries(
+    Object.entries(asRecord(saved)).map(([day, values]) => [
+      day,
+      Object.fromEntries(Object.entries(asRecord(values)).filter(([, v]) => Number.isFinite(v))),
+    ])
+  );
+
 export const isDue = (habit, day) => habit.days.includes(weekday(day));
 export const valueOn = (log, habit, day) => log[day]?.[habit.id] ?? 0;
 export const isDone = (log, habit, day) => valueOn(log, habit, day) >= habit.target;

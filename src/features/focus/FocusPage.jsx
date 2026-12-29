@@ -9,7 +9,7 @@ import SoundPanel from './SoundPanel.jsx';
 import TimerCard from './TimerCard.jsx';
 import './focus.scss';
 
-const TYPING = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'];
+const TYPING = ['INPUT', 'TEXTAREA', 'SELECT'];
 
 /** Space, R, S and Ctrl+S, only while this page is open and no dialog is in the way. */
 function useShortcuts(focus) {
@@ -27,6 +27,7 @@ function useShortcuts(focus) {
       }
       if (e.ctrlKey || e.metaKey || e.altKey || TYPING.includes(e.target.tagName)) return;
       if (e.code === 'Space') {
+        if (e.target.tagName === 'BUTTON') return; // Space presses the button itself
         e.preventDefault();
         startPause();
       } else if (key === 'r') reset();
